@@ -20,7 +20,6 @@ public class Main {
         int choice;
 
         do {
-            System.out.println("\n===== EQUIPMENT RENTAL SYSTEM =====");
             System.out.println("[1] View Equipment");
             System.out.println("[2] Rent Equipment");
             System.out.println("[0] Exit");
@@ -31,7 +30,6 @@ public class Main {
             switch (choice) {
 
                 case 1:
-                    System.out.println("\n===== EQUIPMENT LIST =====");
 
                     for (Equipment item : equipment) {
                         item.displayInfo();
