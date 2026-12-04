@@ -7,23 +7,30 @@ public class Main {
 
         Scanner input = new Scanner(System.in);
 
-        Generator generator = new Generator("E01", "Ultra Generator", "Generator", "500", "Available");
-        WaterPump waterpump = new WaterPump("E02", "Ultra Pump", "Pump", "300", "Available");
-        LawnMower lawnmower = new LawnMower("E03", "Ultra Mower", "Mower", "250", "Available");
-        Mouse mouse = new Mouse("E04", "Ultra Mouse", "Mouse", "50", "Available");
-        KeyBoard keyboard = new KeyBoard("E05", "Ultra Keyboard", "Keyboard", "75", "Available");
-
         Equipment[] equipment = {
-            generator, waterpump, lawnmower, mouse, keyboard
+
+            new Generator("E01", "Ultra Generator", "Generator", 500),
+            new WaterPump("E02", "Ultra Pump", "Pump", 300),
+            new LawnMower("E03", "Ultra Mower", "Mower", 250),
+            new Mouse("E04", "Ultra Mouse", "Mouse", 50),
+            new KeyBoard("E05", "Ultra Keyboard", "Keyboard", 75)
+
         };
 
-        int choice;
+        int choice = -1;
 
         do {
+
             System.out.println("[1] View Equipment");
             System.out.println("[2] Rent Equipment");
             System.out.println("[0] Exit");
             System.out.print("Enter choice: ");
+
+            if (!input.hasNextInt()) {
+                System.out.println("Invalid input. Enter a number.");
+                input.next();
+                continue;
+            }
 
             choice = input.nextInt();
 
@@ -31,38 +38,105 @@ public class Main {
 
                 case 1:
 
+                    System.out.println("\nEquipment List: ");
+
+                    System.out.printf("%-8s %-20s %-15s %-17s %-12s%n",
+                        "ID", "NAME", "TYPE", "DAILY RATE", "STATUS");
+
                     for (Equipment item : equipment) {
                         item.displayInfo();
                     }
+
                     break;
 
                 case 2:
-                    System.out.println("\nRent Equipment");
+
                     System.out.print("Enter Equipment ID: ");
+
                     String id = input.next();
 
-                    boolean found = false;
+                    Equipment selected = null;
 
                     for (Equipment item : equipment) {
+
                         if (item.getId().equalsIgnoreCase(id)) {
-                            found = true;
-                            System.out.println("Equipment found!");
-                            item.displayInfo();
+                            selected = item;
                             break;
                         }
+
                     }
 
-                    if (!found) {
+                    if (selected == null) {
                         System.out.println("Equipment ID not found.");
+                        break;
                     }
+
+                    if (selected.getStatus().equalsIgnoreCase("Rented")) {
+                        System.out.println("Equipment is already rented.");
+                        break;
+                    }
+
+                    System.out.print("Enter number of days: ");
+
+                    if (!input.hasNextInt()) {
+                        System.out.println("Invalid number of days.");
+                        input.next();
+                        break;
+                    }
+
+                    int days = input.nextInt();
+
+                    if (days < 1) {
+                        System.out.println("Rental days must be at least 1.");
+                        break;
+                    }
+
+                    double total = selected.calculateFee(days);
+
+                    double baseFee = selected.getDailyRate() * days;
+                    double extraCharge = total - baseFee;
+
+                    // Rent through Rentable interface
+                    Rentable rentable = selected;
+
+                    if (rentable.rent(days)) {
+
+
+                        System.out.println("Equipment: " + selected.getName());
+                        System.out.println("Equipment ID: " + selected.getId());
+                        System.out.println("Rental Days: " + days);
+
+                        System.out.printf("Daily Rate: PHP %.2f%n",
+                            selected.getDailyRate());
+
+                        System.out.printf("Base Fee: PHP %.2f%n",
+                            baseFee);
+
+                        System.out.printf("Extra Charge: PHP %.2f%n",
+                            extraCharge);
+
+                        System.out.printf("TOTAL: PHP %.2f%n", total);
+
+                        System.out.println("\n" + selected.getId()
+                            + " is now Rented.");
+
+                    } else {
+
+                        System.out.println("Unable to rent equipment.");
+
+                    }
+
                     break;
 
                 case 0:
+
                     System.out.println("Thank you for using the system!");
                     break;
 
                 default:
+
                     System.out.println("Invalid choice. Try again.");
+
             }
 
         } while (choice != 0);
