@@ -23,6 +23,7 @@ public class Main {
 
             System.out.println("[1] View Equipment");
             System.out.println("[2] Rent Equipment");
+            System.out.println("[3] Return Equipment");
             System.out.println("[0] Exit");
             System.out.print("Enter choice: ");
 
