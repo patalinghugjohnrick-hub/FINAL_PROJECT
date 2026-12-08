@@ -38,6 +38,8 @@ public abstract class Equipment implements Rentable {
 
     public abstract double calculateFee(int days);
 
+    public abstract double getExtraCharge(int days);
+
     public void displayInfo() {
         System.out.printf("%-8s %-20s %-15s PHP %-10.2f %-12s%n",
             id, name, type, dailyRate, status);
