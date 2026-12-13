@@ -129,6 +129,43 @@ public class Main {
 
                     break;
 
+                    
+            case 3:
+
+    System.out.print("Enter Equipment ID to return: ");
+
+    String returnId = input.next();
+
+    Equipment returnItem = null;
+
+    for (Equipment item : equipment) {
+
+        if (item.getId().equalsIgnoreCase(returnId)) {
+            returnItem = item;
+            break;
+        }
+
+    }
+
+    if (returnItem == null) {
+        System.out.println("Equipment ID not found.");
+        break;
+    }
+
+    if (returnItem.getStatus().equalsIgnoreCase("Available")) {
+        System.out.println("Equipment is not currently rented.");
+        break;
+    }
+
+    returnItem.setStatus("Available");
+
+    System.out.println("\nEquipment Successfully Returned!");
+    System.out.println("Equipment: " + returnItem.getName());
+    System.out.println("Equipment ID: " + returnItem.getId());
+    System.out.println("Status: " + returnItem.getStatus());
+
+    break;
+                    
                 case 0:
 
                     System.out.println("Thank you for using the system!");
