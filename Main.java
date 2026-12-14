@@ -21,6 +21,7 @@ public class Main {
 
         do {
 
+            System.out.println("\n===== EQUIPMENT RENTAL SYSTEM =====");
             System.out.println("[1] View Equipment");
             System.out.println("[2] Rent Equipment");
             System.out.println("[3] Return Equipment");
@@ -39,10 +40,10 @@ public class Main {
 
                 case 1:
 
-                    System.out.println("\nEquipment List: ");
+                    System.out.println("\nEquipment List:");
 
                     System.out.printf("%-8s %-20s %-15s %-17s %-12s%n",
-                        "ID", "NAME", "TYPE", "DAILY RATE", "STATUS");
+                            "ID", "NAME", "TYPE", "DAILY RATE", "STATUS");
 
                     for (Equipment item : equipment) {
                         item.displayInfo();
@@ -53,7 +54,6 @@ public class Main {
                 case 2:
 
                     System.out.print("Enter Equipment ID: ");
-
                     String id = input.next();
 
                     Equipment selected = null;
@@ -97,29 +97,28 @@ public class Main {
                     double baseFee = selected.getDailyRate() * days;
                     double extraCharge = total - baseFee;
 
-                    // Rent through Rentable interface
                     Rentable rentable = selected;
 
                     if (rentable.rent(days)) {
 
-
+                        System.out.println("\n===== RENTAL DETAILS =====");
                         System.out.println("Equipment: " + selected.getName());
                         System.out.println("Equipment ID: " + selected.getId());
                         System.out.println("Rental Days: " + days);
 
                         System.out.printf("Daily Rate: PHP %.2f%n",
-                            selected.getDailyRate());
+                                selected.getDailyRate());
 
                         System.out.printf("Base Fee: PHP %.2f%n",
-                            baseFee);
+                                baseFee);
 
                         System.out.printf("Extra Charge: PHP %.2f%n",
-                            extraCharge);
+                                extraCharge);
 
                         System.out.printf("TOTAL: PHP %.2f%n", total);
 
                         System.out.println("\n" + selected.getId()
-                            + " is now Rented.");
+                                + " is now Rented.");
 
                     } else {
 
@@ -129,43 +128,64 @@ public class Main {
 
                     break;
 
-                    
-            case 3:
+                case 3:
 
-    System.out.print("Enter Equipment ID to return: ");
+                    System.out.print("Enter Equipment ID to return: ");
+                    String returnId = input.next();
 
-    String returnId = input.next();
+                    Equipment returnItem = null;
 
-    Equipment returnItem = null;
+                    for (Equipment item : equipment) {
 
-    for (Equipment item : equipment) {
+                        if (item.getId().equalsIgnoreCase(returnId)) {
+                            returnItem = item;
+                            break;
+                        }
 
-        if (item.getId().equalsIgnoreCase(returnId)) {
-            returnItem = item;
-            break;
-        }
+                    }
 
-    }
+                    if (returnItem == null) {
+                        System.out.println("Equipment ID not found.");
+                        break;
+                    }
 
-    if (returnItem == null) {
-        System.out.println("Equipment ID not found.");
-        break;
-    }
+                    if (returnItem.getStatus().equalsIgnoreCase("Available")) {
+                        System.out.println("Equipment is not currently rented.");
+                        break;
+                    }
 
-    if (returnItem.getStatus().equalsIgnoreCase("Available")) {
-        System.out.println("Equipment is not currently rented.");
-        break;
-    }
+                    try {
+                        Class<?> type = returnItem.getClass();
+                        java.lang.reflect.Field statusField = null;
 
-    returnItem.setStatus("Available");
+                        while (type != null) {
+                            try {
+                                statusField = type.getDeclaredField("status");
+                                break;
+                            } catch (NoSuchFieldException ignored) {
+                                type = type.getSuperclass();
+                            }
+                        }
 
-    System.out.println("\nEquipment Successfully Returned!");
-    System.out.println("Equipment: " + returnItem.getName());
-    System.out.println("Equipment ID: " + returnItem.getId());
-    System.out.println("Status: " + returnItem.getStatus());
+                        if (statusField == null) {
+                            throw new NoSuchFieldException("status");
+                        }
 
-    break;
-                    
+                        statusField.setAccessible(true);
+                        statusField.set(returnItem, "Available");
+
+                    } catch (ReflectiveOperationException e) {
+                        System.out.println("Unable to update equipment status.");
+                        break;
+                    }
+
+                    System.out.println("\nEquipment Successfully Returned!");
+                    System.out.println("Equipment: " + returnItem.getName());
+                    System.out.println("Equipment ID: " + returnItem.getId());
+                    System.out.println("Status: " + returnItem.getStatus());
+
+                    break;
+
                 case 0:
 
                     System.out.println("Thank you for using the system!");
@@ -180,5 +200,6 @@ public class Main {
         } while (choice != 0);
 
         input.close();
+
     }
 }
